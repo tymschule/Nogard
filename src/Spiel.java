@@ -17,47 +17,20 @@ public class Spiel {
 
 	private Bereich aktiverBereich;
 
+    public Spiel() {
+        // Erzeugt das Dorf beim Anlegen des Spiel-Objekts
+        erzeugeDorf();
+    }
+
     /**
      * Die Hauptmethode zum Spielen. 
      * Läuft bis zum Ende des Spiels in einer Schleife.
      */
-    public void spielen() {   
+    public void spielen() {
         // Die Bereiche erzeugen.
-        Bereich friedhof = new Bereich("auf einem Friedhof, umgeben von dunklen Tannen");
-        Bereich wald = new Bereich("im dunklen Stadtwald von Nogard");
-        Bereich taverne = new Bereich("in der Taverne, mit zwielichtigen Gestalten an der Theke");
-        Bereich hexenhaus = new Bereich("im finsteren Hexenhaus");
-        Bereich rathaus = new Bereich("im Rathaus von Nogard");
-        
-        // Die Nachbarschaften festlegen.
-        friedhof.setNachbarn(null, wald, null, null);
-        wald.setNachbarn(null, null, rathaus, friedhof);
-        taverne.setNachbarn(null, rathaus, null, null);
-        hexenhaus.setNachbarn(null, rathaus, null, null);
-        rathaus.setNachbarn(wald, null, taverne, hexenhaus);
-        
-        // Das Spielt startet im Wald.
-        aktiverBereich = wald;
-    	
-    	// Begrüßungsbildschirm ausgeben.
-        System.out.println("Willkommen in Nogard!");
-        System.out.println("Entdecke die Welt von Nogard. Doch Vorsicht, überall lauern Gefahren!");
-        System.out.println("Wenn du Hilfe benötigst, tippe 'help'.");
-        System.out.println();
-        System.out.println("Du befindest dich " + aktiverBereich.getBeschreibung() + ".");
-        System.out.println("Du kannst gehen nach:");
-        if(aktiverBereich.getNord() != null) {
-            System.out.println("\tNorden.");
-        }
-        if(aktiverBereich.getOst() != null) {
-            System.out.println("\tOsten.");
-        }
-        if(aktiverBereich.getSued() != null) {
-            System.out.println("\tSüden.");
-        }
-        if(aktiverBereich.getWest() != null) {
-            System.out.println("\tWesten.");
-        }
+
+
+        ausgebenStartText();
 
         // Befehle einlesen und auswerten.
         Scanner scannerZeile = new Scanner(System.in);
@@ -71,7 +44,7 @@ public class Spiel {
             String[] befehl = input.trim().split(" ");
             // Abbruch bei fehlender Eingabe.
             if(befehl.length == 0) {
-        		System.out.println("Ich weiß nicht, was Du meinst ...");
+                ausgebenFehlerBefehl();
                 ende = false;
             }
             else {
@@ -105,44 +78,87 @@ public class Spiel {
 	        	        }
 	        	        else {
 	        	            aktiverBereich = neuerBereich;
-	        	            System.out.println("Du befindest dich " + aktiverBereich.getBeschreibung() + ".");
-	        	            System.out.println("Du kannst gehen nach:");
-	        	            if(aktiverBereich.getNord() != null) {
-	        	                System.out.println("\tNorden.");
-	        	            }
-	        	            if(aktiverBereich.getOst() != null) {
-	        	                System.out.println("\tOsten.");
-	        	            }
-	        	            if(aktiverBereich.getSued() != null) {
-	        	                System.out.println("\tSüden.");
-	        	            }
-	        	            if(aktiverBereich.getWest() != null) {
-	        	                System.out.println("\tWesten.");
-	        	            }
-	        	        }
+                            ausgebenBereichsInfo();
+                        }
 	            	}
 	        	    ende = false;
 	            }
 	            else if (befehlWort.equalsIgnoreCase("help")) {
-	                System.out.println("Du irrst in Nogard herum.");
-	                System.out.println("Dir stehen folgende Befehle zur Verfügung:");
-	                System.out.println("\tgo");
-	                System.out.println("\tquit");
-	                System.out.println("\thelp");
-	            	ende = false;
+                    ausgebenHilfeText();
+                    ende = false;
 	            }
 	            else if (befehlWort.equalsIgnoreCase("quit")) {
 	            	ende = true;
 	            }
 	            else {
-	        		System.out.println("Ich weiß nicht, was Du meinst ...");
-	                ende = false;
+                    ausgebenFehlerBefehl();
+                    ende = false;
 	            }
             }
         } while (!ende);
-        
-        // Endbildschirm ausgeben.
-		System.out.println("Danke für dieses Spiel. Auf Wiedersehen.");
+
+        ausgebenEndText();
     }
-    
+
+    private static void ausgebenHilfeText() {
+        System.out.println("Du irrst in Nogard herum.");
+        System.out.println("Dir stehen folgende Befehle zur Verfügung:");
+        System.out.println("\tgo");
+        System.out.println("\tquit");
+        System.out.println("\thelp");
+    }
+
+    private static void ausgebenEndText() {
+        // Endbildschirm ausgeben.
+        System.out.println("Danke für dieses Spiel. Auf Wiedersehen.");
+    }
+
+    private void ausgebenStartText() {
+        // Begrüßungsbildschirm ausgeben.
+        System.out.println("Willkommen in Nogard!");
+        System.out.println("Entdecke die Welt von Nogard. Doch Vorsicht, überall lauern Gefahren!");
+        System.out.println("Wenn du Hilfe benötigst, tippe 'help'.");
+        System.out.println();
+        ausgebenBereichsInfo();
+    }
+
+    private void erzeugeDorf() {
+        Bereich friedhof = new Bereich("auf einem Friedhof, umgeben von dunklen Tannen");
+        Bereich wald = new Bereich("im dunklen Stadtwald von Nogard");
+        Bereich taverne = new Bereich("in der Taverne, mit zwielichtigen Gestalten an der Theke");
+        Bereich hexenhaus = new Bereich("im finsteren Hexenhaus");
+        Bereich rathaus = new Bereich("im Rathaus von Nogard");
+
+        // Die Nachbarschaften festlegen.
+        friedhof.setNachbarn(null, hexenhaus, null, null);
+        wald.setNachbarn(null, taverne, hexenhaus, null);
+        taverne.setNachbarn(rathaus, null, null, wald);
+        hexenhaus.setNachbarn(null, rathaus, wald, friedhof);
+        rathaus.setNachbarn(null, null, taverne, hexenhaus);
+
+        // Das Spielt startet im Wald.
+        aktiverBereich = wald;
+    }
+
+    private static void ausgebenFehlerBefehl() {
+        System.out.println("Ich weiß nicht, was Du meinst ...");
+    }
+
+    private void ausgebenBereichsInfo() {
+        System.out.println("Du befindest dich " + aktiverBereich.getBeschreibung() + ".");
+        System.out.println("Du kannst gehen nach:");
+        if(aktiverBereich.getNord() != null) {
+            System.out.println("\tNorden.");
+        }
+        if(aktiverBereich.getOst() != null) {
+            System.out.println("\tOsten.");
+        }
+        if(aktiverBereich.getSued() != null) {
+            System.out.println("\tSüden.");
+        }
+        if(aktiverBereich.getWest() != null) {
+            System.out.println("\tWesten.");
+        }
+    }
+
 }
